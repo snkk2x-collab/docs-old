@@ -1,0 +1,374 @@
+---
+title: "ESP32-WROOM Module Schematic"
+description: "Create a schematic-only ESP32-WROOM development module with USB-UART, power, reset, boot, and GPIO headers"
+icon: "code"
+---
+
+## Overview
+
+This tutorial creates a schematic-only ESP32-WROOM development module. It is a
+smaller starting point than a bare ESP32 chip design because the ESP32-WROOM
+module already includes the RF matching network, flash, crystal, and antenna.
+
+The example focuses on the support circuitry normally needed around the module:
+
+- 5 V USB input and a 3.3 V regulator
+- USB-UART programming through a CH340C
+- EN reset and IO0 boot controls
+- local decoupling for the ESP32 module and USB-UART bridge
+- a power indicator LED
+- GPIO headers for common prototyping signals
+
+## Creating the Circuit
+
+Open [snippets.tscircuit.com](https://snippets.tscircuit.com) and create a new
+snippet. Paste this example into the editor:
+
+```tsx
+export default () => {
+  return (
+    <board width="70mm" height="45mm" routingDisabled>
+      <chip
+        name="U1"
+        manufacturerPartNumber="ESP32-WROOM-32E-N4"
+        schX={0}
+        schY={0}
+        schWidth={4.8}
+        schHeight={7.5}
+        schPortArrangement={{
+          leftSide: {
+            pins: [
+              "pin1",
+              "pin2",
+              "pin3",
+              "pin4",
+              "pin5",
+              "pin6",
+              "pin7",
+              "pin8",
+              "pin9",
+              "pin10",
+            ],
+            direction: "top-to-bottom",
+          },
+          rightSide: {
+            pins: [
+              "pin11",
+              "pin12",
+              "pin13",
+              "pin14",
+              "pin15",
+              "pin16",
+              "pin17",
+              "pin18",
+              "pin19",
+              "pin20",
+            ],
+            direction: "top-to-bottom",
+          },
+          topSide: {
+            pins: ["pin21", "pin22"],
+            direction: "left-to-right",
+          },
+          bottomSide: {
+            pins: ["pin23", "pin24"],
+            direction: "left-to-right",
+          },
+        }}
+        pinLabels={{
+          pin1: "3V3",
+          pin2: "EN",
+          pin3: "IO36/VP",
+          pin4: "IO39/VN",
+          pin5: "IO34",
+          pin6: "IO35",
+          pin7: "IO32",
+          pin8: "IO33",
+          pin9: "IO25",
+          pin10: "IO26",
+          pin11: "IO27",
+          pin12: "IO14",
+          pin13: "IO12",
+          pin14: "GND",
+          pin15: "IO13",
+          pin16: "IO15",
+          pin17: "IO2",
+          pin18: "IO0/BOOT",
+          pin19: "U0RXD",
+          pin20: "U0TXD",
+          pin21: "GND",
+          pin22: "3V3",
+          pin23: "IO21/SDA",
+          pin24: "IO22/SCL",
+        }}
+      />
+
+      <chip
+        name="U2"
+        manufacturerPartNumber="CH340C"
+        schX={-9}
+        schY={0}
+        schWidth={2.8}
+        schHeight={3.8}
+        schPortArrangement={{
+          leftSide: {
+            pins: ["pin1", "pin2", "pin3", "pin4"],
+            direction: "top-to-bottom",
+          },
+          rightSide: {
+            pins: ["pin5", "pin6", "pin7", "pin8"],
+            direction: "top-to-bottom",
+          },
+        }}
+        pinLabels={{
+          pin1: "UD+",
+          pin2: "UD-",
+          pin3: "GND",
+          pin4: "VCC",
+          pin5: "TXD",
+          pin6: "RXD",
+          pin7: "DTR",
+          pin8: "RTS",
+        }}
+      />
+
+      <chip
+        name="U3"
+        manufacturerPartNumber="AMS1117-3.3"
+        schX={-9}
+        schY={-5.5}
+        schPortArrangement={{
+          leftSide: { pins: ["pin1"], direction: "top-to-bottom" },
+          rightSide: { pins: ["pin3"], direction: "top-to-bottom" },
+          bottomSide: { pins: ["pin2"], direction: "left-to-right" },
+        }}
+        pinLabels={{
+          pin1: "VIN",
+          pin2: "GND",
+          pin3: "VOUT",
+        }}
+      />
+
+      <chip
+        name="J1"
+        manufacturerPartNumber="USB-C-16P"
+        schX={-15}
+        schY={-1}
+        schPortArrangement={{
+          rightSide: {
+            pins: ["pin1", "pin2", "pin3", "pin4"],
+            direction: "top-to-bottom",
+          },
+        }}
+        pinLabels={{
+          pin1: "VBUS",
+          pin2: "D+",
+          pin3: "D-",
+          pin4: "GND",
+        }}
+      />
+
+      <pinheader
+        name="J2"
+        pinCount={10}
+        footprint="pinrow10"
+        schX={7}
+        schY={1}
+        schRotation={180}
+      />
+      <pinheader
+        name="J3"
+        pinCount={8}
+        footprint="pinrow8"
+        schX={7}
+        schY={-4}
+        schRotation={180}
+      />
+
+      <resistor
+        name="R1"
+        resistance="10k"
+        footprint="0603"
+        schX={-4.4}
+        schY={3.2}
+      />
+      <resistor
+        name="R2"
+        resistance="10k"
+        footprint="0603"
+        schX={-4.4}
+        schY={1.8}
+      />
+      <resistor
+        name="R3"
+        resistance="470"
+        footprint="0603"
+        schX={-4.4}
+        schY={0.4}
+      />
+      <resistor
+        name="R4"
+        resistance="470"
+        footprint="0603"
+        schX={-4.4}
+        schY={-1}
+      />
+      <resistor
+        name="R5"
+        resistance="1k"
+        footprint="0603"
+        schX={-9.8}
+        schY={-8}
+      />
+
+      <capacitor
+        name="C1"
+        capacitance="10uF"
+        footprint="0805"
+        schX={-11.8}
+        schY={-5.7}
+        symbolName="capacitor_vert"
+      />
+      <capacitor
+        name="C2"
+        capacitance="10uF"
+        footprint="0805"
+        schX={-6.5}
+        schY={-5.7}
+        symbolName="capacitor_vert"
+      />
+      <capacitor
+        name="C3"
+        capacitance="0.1uF"
+        footprint="0603"
+        schX={-1.8}
+        schY={4.2}
+        symbolName="capacitor_vert"
+      />
+      <capacitor
+        name="C4"
+        capacitance="0.1uF"
+        footprint="0603"
+        schX={-6.8}
+        schY={2.4}
+        symbolName="capacitor_vert"
+      />
+
+      <led name="D1" color="green" footprint="0603" schX={-11.7} schY={-8} />
+      <pushbutton
+        name="SW1"
+        footprint="pushbutton_6mm"
+        schX={-1.8}
+        schY={3.2}
+      />
+      <pushbutton
+        name="SW2"
+        footprint="pushbutton_6mm"
+        schX={-1.8}
+        schY={1.8}
+      />
+
+      <trace from=".J1 > .pin1" to="net.VBUS" />
+      <trace from=".J1 > .pin2" to=".U2 > .pin1" />
+      <trace from=".J1 > .pin3" to=".U2 > .pin2" />
+      <trace from=".J1 > .pin4" to="net.GND" />
+
+      <trace from="net.VBUS" to=".U3 > .pin1" />
+      <trace from=".U3 > .pin2" to="net.GND" />
+      <trace from=".U3 > .pin3" to="net.VDD33" />
+
+      <trace from=".C1 > .pos" to="net.VBUS" />
+      <trace from=".C1 > .neg" to="net.GND" />
+      <trace from=".C2 > .pos" to="net.VDD33" />
+      <trace from=".C2 > .neg" to="net.GND" />
+      <trace from=".C3 > .pos" to="net.VDD33" />
+      <trace from=".C3 > .neg" to="net.GND" />
+      <trace from=".C4 > .pos" to=".U2 > .pin4" />
+      <trace from=".C4 > .neg" to="net.GND" />
+
+      <trace from=".U1 > .pin1" to="net.VDD33" />
+      <trace from=".U1 > .pin14" to="net.GND" />
+      <trace from=".U1 > .pin21" to="net.GND" />
+      <trace from=".U1 > .pin22" to="net.VDD33" />
+
+      <trace from=".R1 > .pos" to="net.VDD33" />
+      <trace from=".R1 > .neg" to=".U1 > .pin2" />
+      <trace from=".SW1 > .pin1" to=".U1 > .pin2" />
+      <trace from=".SW1 > .pin2" to="net.GND" />
+
+      <trace from=".R2 > .pos" to="net.VDD33" />
+      <trace from=".R2 > .neg" to=".U1 > .pin18" />
+      <trace from=".SW2 > .pin1" to=".U1 > .pin18" />
+      <trace from=".SW2 > .pin2" to="net.GND" />
+
+      <trace from=".U2 > .pin3" to="net.GND" />
+      <trace from=".U2 > .pin4" to="net.VDD33" />
+      <trace from=".U2 > .pin5" to=".R3 > .pos" />
+      <trace from=".R3 > .neg" to=".U1 > .pin19" />
+      <trace from=".U2 > .pin6" to=".R4 > .pos" />
+      <trace from=".R4 > .neg" to=".U1 > .pin20" />
+
+      <trace from=".D1 > .pos" to="net.VDD33" />
+      <trace from=".D1 > .neg" to=".R5 > .pos" />
+      <trace from=".R5 > .neg" to="net.GND" />
+
+      <trace from=".J2 > .pin1" to="net.VDD33" />
+      <trace from=".J2 > .pin2" to="net.GND" />
+      <trace from=".J2 > .pin3" to=".U1 > .pin7" />
+      <trace from=".J2 > .pin4" to=".U1 > .pin8" />
+      <trace from=".J2 > .pin5" to=".U1 > .pin9" />
+      <trace from=".J2 > .pin6" to=".U1 > .pin10" />
+      <trace from=".J2 > .pin7" to=".U1 > .pin11" />
+      <trace from=".J2 > .pin8" to=".U1 > .pin12" />
+      <trace from=".J2 > .pin9" to=".U1 > .pin23" />
+      <trace from=".J2 > .pin10" to=".U1 > .pin24" />
+
+      <trace from=".J3 > .pin1" to=".U1 > .pin3" />
+      <trace from=".J3 > .pin2" to=".U1 > .pin4" />
+      <trace from=".J3 > .pin3" to=".U1 > .pin5" />
+      <trace from=".J3 > .pin4" to=".U1 > .pin6" />
+      <trace from=".J3 > .pin5" to=".U1 > .pin15" />
+      <trace from=".J3 > .pin6" to=".U1 > .pin16" />
+      <trace from=".J3 > .pin7" to=".U1 > .pin17" />
+      <trace from=".J3 > .pin8" to=".U1 > .pin18" />
+    </board>
+  );
+};
+```
+
+## Important Blocks
+
+The schematic is intentionally separated into functional blocks:
+
+- **USB input**: `J1` brings in VBUS, D+, D-, and GND from a USB-C connector.
+- **3.3 V rail**: `U3`, `C1`, and `C2` convert USB VBUS into the ESP32 3.3 V rail.
+- **USB-UART**: `U2` connects USB D+/D- to the ESP32 UART pins through small series resistors.
+- **Reset and boot**: `R1`, `R2`, `SW1`, and `SW2` provide the usual EN pull-up, IO0 pull-up, reset button, and boot button.
+- **Module decoupling**: `C3` is placed on the ESP32 3.3 V pins. `C4` decouples the USB-UART bridge.
+- **Bring-up headers**: `J2` and `J3` expose common GPIO, I2C, power, ground, and boot pins for prototyping.
+
+## JLCPCB-Friendly Notes
+
+This schematic uses common, easy-to-source building blocks. Before moving from
+schematic to a routed PCB, check current stock for these parts or equivalent
+drop-in replacements:
+
+- ESP32-WROOM-32E or another ESP32-WROOM module variant
+- CH340C USB-UART bridge
+- AMS1117-3.3 or a lower-dropout 3.3 V regulator if USB power margin matters
+- 0603 passives for pull-ups, series resistors, and decoupling
+- 0805 10 uF capacitors for regulator input and output bulk capacitance
+
+For production hardware, review the latest Espressif hardware design guidelines,
+especially module keep-out, antenna clearance, boot strapping pins, and USB-UART
+auto-reset timing.
+
+## Next Steps
+
+After the schematic looks correct:
+
+- add manufacturer part numbers for the exact stocked parts you choose
+- replace the generic USB-C connector with the exact footprint you will assemble
+- decide whether to add DTR/RTS auto-programming transistors
+- route the PCB with the ESP32 antenna keep-out area clear of copper and board edges
+- export fabrication outputs only after ERC/DRC checks pass
